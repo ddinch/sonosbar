@@ -32,8 +32,9 @@ struct VolumeControl: View {
                     self.dragValue = nil
                 }
             }
-            .controlSize(.small)
-            .tint(.primary)
+            .controlSize(.regular)
+            .tint(Color.white.opacity(0.8))
+            .environment(\.controlActiveState, .key)
             .opacity(isMuted ? 0.45 : 1)
             .frame(width: NativeMenuMetrics.sliderWidth)
             .accessibilityLabel("\(speakerName) volume")
