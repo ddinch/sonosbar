@@ -79,6 +79,7 @@ private enum PreviewRenderer {
     static func run(outputDirectory: String) {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
+        app.finishLaunching()
 
         let dirURL = URL(fileURLWithPath: outputDirectory, isDirectory: true)
         try? FileManager.default.createDirectory(at: dirURL, withIntermediateDirectories: true)
@@ -113,48 +114,55 @@ private enum PreviewRenderer {
 
     private static func render(_ store: SonosStore, appearance: NSAppearance.Name, to url: URL) {
         let screen = NSScreen.main ?? NSScreen.screens[0]
-        let measure = NSHostingView(rootView: PopoverView(store: store))
-        measure.appearance = NSAppearance(named: appearance)
-        let size = measure.fittingSize
-        let host = NSHostingView(rootView: PopoverView(store: store).frame(maxHeight: .infinity, alignment: .top))
+        let prevAppearance = NSApp.appearance
+        NSApp.appearance = NSAppearance(named: appearance)
+        defer { NSApp.appearance = prevAppearance }
+
+        let host = NSHostingView(rootView: PopoverView(store: store))
+        host.appearance = NSAppearance(named: appearance)
+        let contentSize = host.fittingSize
         host.sizingOptions = []
-        let origin = NSPoint(x: screen.visibleFrame.midX - size.width / 2, y: screen.visibleFrame.maxY - 60 - size.height)
-        let frame = NSRect(origin: origin, size: size)
+        host.setFrameSize(NSSize(width: NativeMenuMetrics.shellWidth, height: max(120, ceil(contentSize.height))))
 
-        let margin: CGFloat = 36
-        let backdrop = NSWindow(contentRect: frame.insetBy(dx: -margin, dy: -margin), styleMask: [.borderless], backing: .buffered, defer: false)
-        backdrop.appearance = NSAppearance(named: appearance)
-        backdrop.contentView = PreviewBackdrop.make(dark: appearance == .darkAqua)
-        backdrop.level = .popUpMenu
-        backdrop.isOpaque = true
-        backdrop.isReleasedWhenClosed = false
-        backdrop.orderFrontRegardless()
+        let menu = NSMenu()
+        let item = NSMenuItem()
+        item.view = host
+        menu.addItem(item)
 
-        let panel = MenuPanel()
-        panel.appearance = NSAppearance(named: appearance)
-        panel.contentView = MenuPanelSurface.make(hosting: host, cornerRadius: NativeMenuMetrics.shellCornerRadius)
-        panel.setFrame(frame, display: true)
-        panel.orderFrontRegardless()
-        let shadow = MenuPanelShadow(cornerRadius: NativeMenuMetrics.shellCornerRadius)
-        shadow.attach(to: panel)
-
-        RunLoop.main.run(until: Date().addingTimeInterval(1.0))
-
-        let ok = WindowCapture.captureSpinning(
-            windows: [backdrop.windowNumber, shadow.window.windowNumber, panel.windowNumber],
-            screenRect: backdrop.frame,
-            to: url
+        let menuOrigin = NSPoint(
+            x: round(screen.visibleFrame.midX - NativeMenuMetrics.shellWidth / 2),
+            y: round(screen.visibleFrame.maxY - 60)
         )
-        shadow.detach()
-        panel.orderOut(nil)
-        backdrop.orderOut(nil)
-        if ok {
+
+        let resultBox = CaptureFlag()
+        let isDark = appearance == .darkAqua
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.50) {
+            if let menuWin = host.window {
+                let captureRect = menuWin.frame.insetBy(dx: -36, dy: -36)
+                resultBox.ok = WindowCapture.captureOverGradient(
+                    windowNumber: menuWin.windowNumber,
+                    screenRect: captureRect,
+                    dark: isDark,
+                    to: url
+                )
+            }
+            menu.cancelTracking()
+        }
+
+        menu.popUp(positioning: nil, at: menuOrigin, in: nil)
+
+        if resultBox.ok {
             print("Rendered \(url.path)")
-        } else if renderFlat(store, appearance: appearance, size: size, to: url) {
-            print("Rendered \(url.path) (flat fallback: the session is locked or the display is asleep, so glass and shadow can't be composited)")
+        } else if renderFlat(store, appearance: appearance, size: contentSize, to: url) {
+            print("Rendered \(url.path) (flat fallback: the session is locked or the display is asleep)")
         } else {
             FileHandle.standardError.write(Data("Failed to render \(url.lastPathComponent)\n".utf8))
         }
+    }
+
+    @MainActor
+    private final class CaptureFlag {
+        var ok = false
     }
 
     /// Off-screen render of the same view tree on a flat stand-in shell, for when the window
@@ -236,6 +244,48 @@ enum WindowCapture {
     }
 
     private typealias CreateImageFn = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+
+    /// Captures a single native `NSMenu` window (with its WindowServer shadow) and composites
+    /// it onto a soft wallpaper gradient for documentation screenshots.
+    nonisolated static func captureOverGradient(windowNumber: Int, screenRect: NSRect, dark: Bool, to url: URL) -> Bool {
+        guard let menuImage = image(windowNumber: windowNumber, screenRect: screenRect),
+              !isBlank(menuImage) else { return false }
+        let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
+        guard let context = CGContext(
+            data: nil,
+            width: menuImage.width,
+            height: menuImage.height,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return false }
+
+        let bounds = CGRect(x: 0, y: 0, width: menuImage.width, height: menuImage.height)
+        let colors: [CGColor] = dark
+            ? [
+                CGColor(srgbRed: 0.12, green: 0.20, blue: 0.42, alpha: 1),
+                CGColor(srgbRed: 0.36, green: 0.14, blue: 0.34, alpha: 1),
+                CGColor(srgbRed: 0.05, green: 0.07, blue: 0.12, alpha: 1),
+            ]
+            : [
+                CGColor(srgbRed: 0.55, green: 0.74, blue: 0.96, alpha: 1),
+                CGColor(srgbRed: 0.97, green: 0.78, blue: 0.74, alpha: 1),
+                CGColor(srgbRed: 0.80, green: 0.88, blue: 0.74, alpha: 1),
+            ]
+        if let gradient = CGGradient(colorsSpace: colorSpace, colors: colors as CFArray, locations: [0, 0.5, 1]) {
+            context.drawLinearGradient(
+                gradient,
+                start: CGPoint(x: 0, y: bounds.height),
+                end: CGPoint(x: bounds.width, y: 0),
+                options: []
+            )
+        }
+        context.draw(menuImage, in: bounds)
+        guard let composed = context.makeImage(),
+              let png = NSBitmapImageRep(cgImage: composed).representation(using: .png, properties: [:]) else { return false }
+        return (try? png.write(to: url)) != nil
+    }
 
     /// Composites the given windows (bottom to top), each captured on its own with its alpha.
     nonisolated static func capture(windows: [Int], screenRect: NSRect, to url: URL) -> Bool {

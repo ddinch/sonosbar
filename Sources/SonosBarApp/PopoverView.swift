@@ -45,7 +45,7 @@ struct PopoverView: View {
         VStack(alignment: .leading, spacing: 0) {
             header
                 .padding(.horizontal, NativeMenuMetrics.contentInset)
-                .padding(.top, NativeMenuMetrics.topInset)
+                .padding(.top, 6)
                 .padding(.bottom, NativeMenuMetrics.headerBottomGap)
 
             separator
@@ -57,7 +57,7 @@ struct PopoverView: View {
             footer(now: now)
                 .padding(.horizontal, NativeMenuMetrics.plateInset)
                 .padding(.top, NativeMenuMetrics.separatorPadding)
-                .padding(.bottom, NativeMenuMetrics.plateInset)
+                .padding(.bottom, 1)
         }
         .overlay(alignment: .topLeading) {
             if let dragged = store.draggedSpeaker {
