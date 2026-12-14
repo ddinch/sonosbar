@@ -6,3 +6,6 @@ inspect-shots/
 *.xcodeproj
 .DS_Store
 DerivedData/
+
+.wrangler/
+/site/downloads/

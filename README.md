@@ -4,7 +4,7 @@ A lightweight, native macOS menu bar app for controlling Sonos speaker grouping 
 
 Built in pure Swift with zero external dependencies, designed to sit seamlessly alongside the macOS Sound and Wi-Fi menu bar extras.
 
-🌐 **[sonosbar.com](https://sonosbar.com/)** · 📦 **[Download Latest DMG](https://github.com/ddinch/sonosbar/releases/latest/download/SonosBar.dmg)**
+[Try the interactive demo](https://sonosbar.com/) · [Download for Mac](https://sonosbar.com/download) · [GitHub release](https://github.com/ddinch/sonosbar/releases/latest)
 
 <p align="center">
   <img src="docs/sonosbar-dark.png" alt="SonosBar Dark Mode" width="360" />
@@ -13,11 +13,11 @@ Built in pure Swift with zero external dependencies, designed to sit seamlessly 
 
 ## Download & Install
 
-1. Download **[SonosBar.dmg](https://github.com/ddinch/sonosbar/releases/latest/download/SonosBar.dmg)** (Universal binary for Apple Silicon & Intel, macOS 15.0+).
+1. Download **[SonosBar.dmg](https://sonosbar.com/download)** for Apple silicon and Intel Macs running macOS 15 or later.
 2. Open the DMG and drag **SonosBar** into **Applications**.
-3. Launch **SonosBar** from Applications.
+3. Launch **SonosBar** from Applications. Allow Local Network access to find your speakers.
 
-> **First launch note:** SonosBar is currently ad-hoc signed (not notarized with an Apple Developer ID). If macOS warns that the app is from an unidentified developer, open **System Settings → Privacy & Security** and click **Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/SonosBar.app`.
+The published app and disk image are signed with Developer ID and notarized by Apple. The [release notes](https://github.com/ddinch/sonosbar/releases/latest) include the SHA-256 checksum.
 
 ## Features
 
@@ -48,6 +48,19 @@ To build a universal release DMG (requires [`uv`](https://docs.astral.sh/uv/)):
 ```bash
 ./Scripts/build-dmg.sh
 ```
+
+Local builds default to ad hoc signing. For distribution, set `SIGN_IDENTITY` to your Developer ID Application identity and `NOTARY_PROFILE` to a saved notarytool Keychain profile. The packaging script signs the app and disk image, submits both for notarization, and staples their tickets.
+
+## Website
+
+The Cloudflare Worker serves the static files in `site/`. The in-browser demo runs entirely on sample data. Use Node 22 or later to test and preview it locally.
+
+```bash
+node --test Tests/Website/*.test.mjs
+npx wrangler@4.173.1 dev --infer-origin-from-routes=false
+```
+
+After publishing a release on GitHub, run `./Scripts/deploy-site.sh` on a Mac with GitHub CLI and Wrangler access. It checks the latest DMG against GitHub’s SHA-256 digest, validates notarization, runs the web tests, and deploys the site and installer to Cloudflare. Pass `--dry-run` to check the bundle without publishing. The local preview links to GitHub when there’s no staged installer.
 
 ## Useful CLI Flags
 

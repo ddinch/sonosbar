@@ -86,7 +86,11 @@ cat > "${APP_DIR}/Contents/Info.plist" <<PLIST
 PLIST
 
 echo "→ Signing ${APP_DIR}..."
-codesign --force --deep --sign "${SIGN_IDENTITY}" "${APP_DIR}"
+if [[ "${SIGN_IDENTITY}" == "-" ]]; then
+    codesign --force --sign - "${APP_DIR}"
+else
+    codesign --force --options runtime --timestamp --sign "${SIGN_IDENTITY}" "${APP_DIR}"
+fi
 
 echo "✓ Built ${APP_DIR} (${VERSION}, build ${BUILD_NUMBER})"
 lipo -info "${APP_DIR}/Contents/MacOS/SonosBar" || true

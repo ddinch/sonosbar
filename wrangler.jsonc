@@ -1,0 +1,16 @@
+{
+  "name": "sonosbar",
+  "main": "website-worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "sonosbar.com", "custom_domain": true },
+    { "pattern": "www.sonosbar.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  }
+}
