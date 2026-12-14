@@ -47,7 +47,7 @@ svg:not([fill]) { fill: currentColor; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
-header, nav, nav a, .wordmark, .actions, .download { display: flex; align-items: center; }
+header, nav, nav a, .actions, .download { display: flex; align-items: center; }
 header {
   height: clamp(88px, 12svh, 130px);
   justify-content: space-between;
@@ -56,9 +56,7 @@ header {
   font-weight: 850;
   font-size: clamp(24px, 2vw, 31px);
   letter-spacing: -.055em;
-  gap: .4em;
 }
-.wordmark svg { width: 1.36em; }
 nav { font-size: clamp(15px, 1.15vw, 17px); gap: 2.2em; font-weight: 650; }
 nav a { text-decoration: none; gap: .46em; }
 nav svg { width: 1.24em; }
