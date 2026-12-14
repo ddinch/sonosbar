@@ -161,3 +161,66 @@ struct MenuIconBadge: View {
             .animation(SonosMotion.settle, value: isActive)
     }
 }
+
+/// Compact capsule toggle pill for home theater TV audio options (Speech Enhancement, Night Sound)
+/// shown on the trailing side of the TV Audio row. Matches `MenuIconBadge`'s active accent fill.
+struct TVAudioToggleButton: View {
+    let title: String
+    let systemName: String
+    let isOn: Bool
+    let helpText: String
+    let accessibilityText: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: systemName)
+                    .font(.system(size: 10, weight: .semibold))
+                Text(title)
+                    .font(.system(size: 11, weight: .medium))
+                    .lineLimit(1)
+            }
+        }
+        .buttonStyle(TVTogglePillButtonStyle(isOn: isOn))
+        .help(helpText)
+        .accessibilityLabel(accessibilityText)
+        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+private struct TVTogglePillButtonStyle: ButtonStyle {
+    let isOn: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        PillBody(configuration: configuration, isOn: isOn)
+    }
+
+    private struct PillBody: View {
+        let configuration: Configuration
+        let isOn: Bool
+        @State private var isHovering = false
+
+        var body: some View {
+            configuration.label
+                .foregroundStyle(isOn ? AnyShapeStyle(Color.white) : AnyShapeStyle(isHovering ? .primary : .secondary))
+                .padding(.horizontal, 8)
+                .frame(height: 22)
+                .contentShape(Capsule())
+                .background {
+                    Capsule().fill(backgroundStyle)
+                }
+                .animation(SonosMotion.settle, value: isOn)
+                .onHover { isHovering = $0 }
+        }
+
+        private var backgroundStyle: AnyShapeStyle {
+            if isOn {
+                return AnyShapeStyle(configuration.isPressed ? Color.accentColor.opacity(0.82) : Color.accentColor)
+            }
+            let opacity: Double = configuration.isPressed ? 0.16 : (isHovering ? 0.13 : 0.08)
+            return AnyShapeStyle(Color.primary.opacity(opacity))
+        }
+    }
+}

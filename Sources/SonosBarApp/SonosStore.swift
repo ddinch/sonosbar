@@ -21,6 +21,7 @@ final class SonosStore {
     private var pollTask: Task<Void, Never>?
     private var volumeSendTasks: [String: Task<Void, Never>] = [:]
     private var volumeLockUntil: [String: Date] = [:]
+    private var eqLockUntil: [String: Date] = [:]
     private var pendingMutationUntil: Date?
 
     init(client: any SonosTransport = SonosUPnPClient()) {
@@ -101,7 +102,7 @@ final class SonosStore {
         do {
             let fetched = try await client.fetchGroups()
             let now = Date()
-            // Preserve local volume for any slider touched in the last 1.5s so UI never snaps back.
+            // Preserve local volume and TV EQ toggles for recently touched controls so UI never snaps back.
             let merged = fetched.map { group -> SonosGroup in
                 var mutableGroup = group
                 mutableGroup.members = group.members.map { speaker in
@@ -113,6 +114,11 @@ final class SonosStore {
                         return kept
                     }
                     return speaker
+                }
+                if let lockUntil = eqLockUntil[group.id], now < lockUntil,
+                   let existingHT = groups.first(where: { $0.id == group.id })?.homeTheaterAudio,
+                   mutableGroup.nowPlaying.isTVInput {
+                    mutableGroup.homeTheaterAudio = existingHT
                 }
                 return mutableGroup
             }
@@ -216,6 +222,50 @@ final class SonosStore {
             try? await self.client.nextTrack(coordinatorIP: ip)
             try? await Task.sleep(for: .milliseconds(800))
             await self.refresh(force: true)
+        }
+    }
+
+    // MARK: - Home Theater Audio (TV Input)
+
+    func toggleNightSound(groupID: String) {
+        guard let idx = groups.firstIndex(where: { $0.id == groupID }),
+              let coordinator = groups[idx].coordinator else { return }
+        var current = groups[idx].homeTheaterAudio ?? HomeTheaterAudio()
+        let target = !current.nightSound
+        current.nightSound = target
+        groups[idx].homeTheaterAudio = current
+        eqLockUntil[groupID] = Date().addingTimeInterval(2.0)
+
+        let ip = coordinator.ip
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await self.client.setNightSound(coordinatorIP: ip, enabled: target)
+            } catch {
+                self.eqLockUntil[groupID] = nil
+                await self.refresh(force: true)
+            }
+        }
+    }
+
+    func toggleSpeechEnhancement(groupID: String) {
+        guard let idx = groups.firstIndex(where: { $0.id == groupID }),
+              let coordinator = groups[idx].coordinator else { return }
+        var current = groups[idx].homeTheaterAudio ?? HomeTheaterAudio()
+        let target = !current.speechEnhancement
+        current.speechEnhancement = target
+        groups[idx].homeTheaterAudio = current
+        eqLockUntil[groupID] = Date().addingTimeInterval(2.0)
+
+        let ip = coordinator.ip
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await self.client.setSpeechEnhancement(coordinatorIP: ip, enabled: target)
+            } catch {
+                self.eqLockUntil[groupID] = nil
+                await self.refresh(force: true)
+            }
         }
     }
 
@@ -360,4 +410,6 @@ private struct NoOpTransport: SonosTransport {
     func play(coordinatorIP: String) async throws {}
     func pause(coordinatorIP: String) async throws {}
     func nextTrack(coordinatorIP: String) async throws {}
+    func setNightSound(coordinatorIP: String, enabled: Bool) async throws {}
+    func setSpeechEnhancement(coordinatorIP: String, enabled: Bool) async throws {}
 }

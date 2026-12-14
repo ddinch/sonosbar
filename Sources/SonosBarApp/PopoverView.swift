@@ -395,7 +395,32 @@ private struct NowPlayingRow: View {
 
     @ViewBuilder
     private var trailing: some View {
-        if isPlaying && !isTV {
+        if isTV, let htAudio = group.homeTheaterAudio {
+            HStack(spacing: 5) {
+                TVAudioToggleButton(
+                    title: "Speech",
+                    systemName: "person.wave.2.fill",
+                    isOn: htAudio.speechEnhancement,
+                    helpText: htAudio.speechEnhancement
+                        ? "Speech Enhancement: On — Click to turn off"
+                        : "Speech Enhancement: Off — Boost TV dialogue clarity",
+                    accessibilityText: "Speech Enhancement"
+                ) {
+                    store.toggleSpeechEnhancement(groupID: group.id)
+                }
+                TVAudioToggleButton(
+                    title: "Night",
+                    systemName: htAudio.nightSound ? "moon.fill" : "moon",
+                    isOn: htAudio.nightSound,
+                    helpText: htAudio.nightSound
+                        ? "Night Sound: On — Click to turn off"
+                        : "Night Sound: Off — Reduce loud sounds and boost quiet audio",
+                    accessibilityText: "Night Sound"
+                ) {
+                    store.toggleNightSound(groupID: group.id)
+                }
+            }
+        } else if isPlaying && !isTV {
             Button {
                 store.nextTrack(groupID: group.id)
             } label: {
@@ -523,6 +548,15 @@ private struct SpeakerRow: View {
         Divider()
         Button(speaker.isMuted ? "Unmute" : "Mute") {
             store.toggleMute(speakerID: speaker.id)
+        }
+        if group.nowPlaying.isTVInput, let htAudio = group.homeTheaterAudio {
+            Divider()
+            Button(htAudio.speechEnhancement ? "Disable Speech Enhancement" : "Enable Speech Enhancement") {
+                store.toggleSpeechEnhancement(groupID: group.id)
+            }
+            Button(htAudio.nightSound ? "Disable Night Sound" : "Enable Night Sound") {
+                store.toggleNightSound(groupID: group.id)
+            }
         }
     }
 }

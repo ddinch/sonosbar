@@ -31,6 +31,8 @@ public protocol SonosTransport: Sendable {
     func play(coordinatorIP: String) async throws
     func pause(coordinatorIP: String) async throws
     func nextTrack(coordinatorIP: String) async throws
+    func setNightSound(coordinatorIP: String, enabled: Bool) async throws
+    func setSpeechEnhancement(coordinatorIP: String, enabled: Bool) async throws
 }
 
 public actor SonosUPnPClient: SonosTransport {
@@ -77,11 +79,17 @@ public actor SonosUPnPClient: SonosTransport {
 
                     let speakers = await speakersResult
                     let (state, nowPlaying) = await transportResult
+                    let homeTheaterAudio: HomeTheaterAudio? = if nowPlaying.isTVInput, let coord = coordinatorMember {
+                        await self.fetchHomeTheaterAudio(coordinatorIP: coord.ip)
+                    } else {
+                        nil
+                    }
                     return SonosGroup(
                         coordinatorID: topoGroup.coordinatorID,
                         members: GroupingPlanner.sortMembers(speakers, coordinatorID: topoGroup.coordinatorID),
                         transportState: state,
-                        nowPlaying: nowPlaying
+                        nowPlaying: nowPlaying,
+                        homeTheaterAudio: homeTheaterAudio
                     )
                 }
             }
@@ -162,6 +170,24 @@ public actor SonosUPnPClient: SonosTransport {
             service: "AVTransport",
             action: "Next",
             body: "<InstanceID>0</InstanceID>"
+        )
+    }
+
+    public func setNightSound(coordinatorIP: String, enabled: Bool) async throws {
+        try await setEQ(ip: coordinatorIP, eqType: "NightMode", value: enabled ? 1 : 0)
+    }
+
+    public func setSpeechEnhancement(coordinatorIP: String, enabled: Bool) async throws {
+        try await setEQ(ip: coordinatorIP, eqType: "DialogLevel", value: enabled ? 1 : 0)
+    }
+
+    private func setEQ(ip: String, eqType: String, value: Int) async throws {
+        _ = try await soapCall(
+            ip: ip,
+            controlPath: "/MediaRenderer/RenderingControl/Control",
+            service: "RenderingControl",
+            action: "SetEQ",
+            body: "<InstanceID>0</InstanceID><EQType>\(eqType)</EQType><DesiredValue>\(value)</DesiredValue>"
         )
     }
 
@@ -270,6 +296,31 @@ public actor SonosUPnPClient: SonosTransport {
         let nowPlaying = (await positionXML)
             .map { SonosXMLParser.parseNowPlaying(fromPositionInfoSOAP: $0) } ?? NowPlaying()
         return (state, nowPlaying)
+    }
+
+    private func fetchHomeTheaterAudio(coordinatorIP: String) async -> HomeTheaterAudio? {
+        async let nightXML = try? soapCall(
+            ip: coordinatorIP,
+            controlPath: "/MediaRenderer/RenderingControl/Control",
+            service: "RenderingControl",
+            action: "GetEQ",
+            body: "<InstanceID>0</InstanceID><EQType>NightMode</EQType>"
+        )
+        async let dialogXML = try? soapCall(
+            ip: coordinatorIP,
+            controlPath: "/MediaRenderer/RenderingControl/Control",
+            service: "RenderingControl",
+            action: "GetEQ",
+            body: "<InstanceID>0</InstanceID><EQType>DialogLevel</EQType>"
+        )
+
+        let night = (await nightXML).flatMap { SonosXMLParser.parseEQBool(fromSOAP: $0) }
+        let speech = (await dialogXML).flatMap { SonosXMLParser.parseEQBool(fromSOAP: $0) }
+        guard night != nil || speech != nil else { return nil }
+        return HomeTheaterAudio(
+            nightSound: night ?? false,
+            speechEnhancement: speech ?? false
+        )
     }
 
     // MARK: - SOAP Transport

@@ -81,23 +81,36 @@ public struct SonosSpeaker: Identifiable, Sendable, Equatable, Codable {
     }
 }
 
+public struct HomeTheaterAudio: Sendable, Equatable, Codable {
+    public var nightSound: Bool
+    public var speechEnhancement: Bool
+
+    public init(nightSound: Bool = false, speechEnhancement: Bool = false) {
+        self.nightSound = nightSound
+        self.speechEnhancement = speechEnhancement
+    }
+}
+
 public struct SonosGroup: Identifiable, Sendable, Equatable, Codable {
     public var id: String { coordinatorID }
     public var coordinatorID: String
     public var members: [SonosSpeaker]
     public var transportState: TransportState
     public var nowPlaying: NowPlaying
+    public var homeTheaterAudio: HomeTheaterAudio?
 
     public init(
         coordinatorID: String,
         members: [SonosSpeaker],
         transportState: TransportState = .stopped,
-        nowPlaying: NowPlaying = NowPlaying()
+        nowPlaying: NowPlaying = NowPlaying(),
+        homeTheaterAudio: HomeTheaterAudio? = nil
     ) {
         self.coordinatorID = coordinatorID
         self.members = members
         self.transportState = transportState
         self.nowPlaying = nowPlaying
+        self.homeTheaterAudio = homeTheaterAudio
     }
 
     public var coordinator: SonosSpeaker? {

@@ -67,6 +67,40 @@ struct SonosCoreTests {
         #expect(tvNow.summaryLine == "TV Audio")
     }
 
+    @Test func parsesHomeTheaterEQResponses() {
+        let onSOAP = """
+        <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/">
+          <s:Body>
+            <u:GetEQResponse xmlns:u="urn:schemas-upnp-org:service:RenderingControl:1">
+              <CurrentValue>1</CurrentValue>
+            </u:GetEQResponse>
+          </s:Body>
+        </s:Envelope>
+        """
+        let offSOAP = """
+        <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/">
+          <s:Body>
+            <u:GetEQResponse xmlns:u="urn:schemas-upnp-org:service:RenderingControl:1">
+              <CurrentValue>0</CurrentValue>
+            </u:GetEQResponse>
+          </s:Body>
+        </s:Envelope>
+        """
+        let ultraLevelSOAP = """
+        <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/">
+          <s:Body>
+            <u:GetEQResponse xmlns:u="urn:schemas-upnp-org:service:RenderingControl:1">
+              <CurrentValue>3</CurrentValue>
+            </u:GetEQResponse>
+          </s:Body>
+        </s:Envelope>
+        """
+        #expect(SonosXMLParser.parseEQBool(fromSOAP: onSOAP) == true)
+        #expect(SonosXMLParser.parseEQBool(fromSOAP: offSOAP) == false)
+        #expect(SonosXMLParser.parseEQBool(fromSOAP: ultraLevelSOAP) == true)
+        #expect(SonosXMLParser.parseEQBool(fromSOAP: "<Empty/>") == nil)
+    }
+
     @Test func dragDropGroupingAndUngroupingPlanner() {
         let s1 = SonosSpeaker(id: "A", name: "Living Room", ip: "192.0.2.10", volume: 35)
         let s2 = SonosSpeaker(id: "B", name: "Kitchen", ip: "192.0.2.11", volume: 35)

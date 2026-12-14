@@ -79,6 +79,15 @@ public enum SonosXMLParser {
         return (delegate.title, delegate.artist, delegate.album)
     }
 
+    public static func parseEQBool(fromSOAP soapXML: String) -> Bool? {
+        guard let raw = firstTagValue(named: "CurrentValue", in: soapXML)?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+              let intValue = Int(raw) else {
+            return nil
+        }
+        return intValue > 0
+    }
+
     public static func extractIP(fromLocation location: String) -> String? {
         guard let url = URL(string: location), let host = url.host, !host.isEmpty else {
             return nil

@@ -16,7 +16,12 @@ enum SonosBarEntry {
                     print("Discovered \(groups.count) group(s):")
                     for g in groups {
                         let track = g.nowPlaying.summaryLine ?? g.transportState.rawValue
-                        print("  Group [\(g.displayName)] (\(g.transportState.rawValue)) — \(track)")
+                        let htInfo: String = if let ht = g.homeTheaterAudio {
+                            " [speech=\(ht.speechEnhancement ? "on" : "off"), night=\(ht.nightSound ? "on" : "off")]"
+                        } else {
+                            ""
+                        }
+                        print("  Group [\(g.displayName)] (\(g.transportState.rawValue)) — \(track)\(htInfo)")
                         for m in g.members {
                             print("    • \(m.name) (\(m.ip)) vol=\(m.volume)% muted=\(m.isMuted) ht=\(m.isHomeTheater) sub=\(m.hasBondedSub)")
                         }

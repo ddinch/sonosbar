@@ -22,7 +22,8 @@ enum DemoData {
                 SonosSpeaker(id: "RINCON_00000000000401400", name: "Bedroom", ip: "192.0.2.13", volume: 18, isMuted: false, isHomeTheater: true)
             ],
             transportState: .playing,
-            nowPlaying: NowPlaying(title: "TV Audio", isTVInput: true)
+            nowPlaying: NowPlaying(title: "TV Audio", isTVInput: true),
+            homeTheaterAudio: HomeTheaterAudio(nightSound: false, speechEnhancement: true)
         ),
         SonosGroup(
             coordinatorID: "RINCON_00000000000501400",
@@ -68,6 +69,20 @@ actor DemoTransport: SonosTransport {
     func play(coordinatorIP: String) async throws { setState(coordinatorIP, .playing) }
     func pause(coordinatorIP: String) async throws { setState(coordinatorIP, .paused) }
     func nextTrack(coordinatorIP: String) async throws {}
+
+    func setNightSound(coordinatorIP: String, enabled: Bool) async throws {
+        guard let index = groups.firstIndex(where: { $0.coordinator?.ip == coordinatorIP }) else { return }
+        var ht = groups[index].homeTheaterAudio ?? HomeTheaterAudio()
+        ht.nightSound = enabled
+        groups[index].homeTheaterAudio = ht
+    }
+
+    func setSpeechEnhancement(coordinatorIP: String, enabled: Bool) async throws {
+        guard let index = groups.firstIndex(where: { $0.coordinator?.ip == coordinatorIP }) else { return }
+        var ht = groups[index].homeTheaterAudio ?? HomeTheaterAudio()
+        ht.speechEnhancement = enabled
+        groups[index].homeTheaterAudio = ht
+    }
 
     private func setState(_ ip: String, _ state: TransportState) {
         guard let index = groups.firstIndex(where: { $0.coordinator?.ip == ip }) else { return }
