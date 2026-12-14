@@ -88,7 +88,8 @@ main {
   text-transform: uppercase;
   letter-spacing: -.016em;
   color: var(--white);
-  background: var(--white) url(assets/grain.png) 0 0 / 225px;
+  background: linear-gradient(#f8f8f5c7, #f8f8f5c7),
+              var(--white) url(assets/grain.png) 0 0 / 225px;
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;

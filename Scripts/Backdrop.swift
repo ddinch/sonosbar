@@ -66,8 +66,8 @@ for scale in 1...2 {
         return CGFloat(seed) / CGFloat(UInt32.max)
     }
     for _ in 0..<2700 {
-        ctx.setFillColor(gray: 0, alpha: random() * 0.72)
-        let dot = 0.3 + random() * 1.4
+        ctx.setFillColor(gray: 0, alpha: random() * 0.16)
+        let dot = 0.3 + random() * 1.2
         ctx.fillEllipse(in: CGRect(x: 150 + random() * 420, y: 350 + random() * 55, width: dot, height: dot))
     }
     NSGraphicsContext.restoreGraphicsState()
