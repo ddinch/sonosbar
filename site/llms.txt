@@ -1,0 +1,18 @@
+# SonosBar
+
+> SonosBar is a free, open-source Mac menu bar app for grouping Sonos rooms, adjusting each speaker’s volume and controlling playback.
+
+Requires macOS 15 or later on Apple silicon or Intel. Your Mac and Sonos speakers must be on the same local network. Use the Sonos app to set up speakers and choose music. SonosBar controls them locally without a separate account.
+
+1. [Download SonosBar.dmg](https://sonosbar.com/download) and open it.
+2. Drag SonosBar to Applications and open it from there.
+3. Allow Local Network access so SonosBar can find your speakers.
+4. Click the speaker icon in the Mac menu bar and adjust a room’s volume.
+
+To group rooms, drag one room’s name onto another. To separate a room, drag it to the ungroup area at the bottom of the menu.
+
+## Links
+
+- [SonosBar](https://sonosbar.com/) — the interactive demo uses simulated rooms and cannot control real speakers.
+- [View on GitHub](https://github.com/ddinch/sonosbar) — Swift source, build instructions and tests.
+- [Latest release](https://github.com/ddinch/sonosbar/releases/latest) — release notes and SHA-256 checksum for the signed and notarized installer.

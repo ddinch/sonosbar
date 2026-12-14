@@ -31,7 +31,7 @@ body {
   letter-spacing: -.02em;
   -webkit-font-smoothing: antialiased;
 }
-button, input, a, summary { font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer; }
+button, input, a { font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer; }
 button { padding: 0; background: none; border: none; }
 button, a { -webkit-tap-highlight-color: transparent; }
 a { text-underline-offset: .2em; }
@@ -47,7 +47,7 @@ svg:not([fill]) { fill: currentColor; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
-header, nav, nav a, .actions, .download { display: flex; align-items: center; }
+header, nav a { display: flex; align-items: center; }
 header {
   height: clamp(88px, 12svh, 130px);
   justify-content: space-between;
@@ -57,12 +57,11 @@ header {
   font-size: clamp(24px, 2vw, 31px);
   letter-spacing: -.055em;
 }
-nav { font-size: clamp(15px, 1.15vw, 17px); gap: 2.2em; font-weight: 650; }
-nav a { text-decoration: none; gap: .46em; }
+nav { font-size: clamp(15px, 1.15vw, 17px); font-weight: 650; }
+nav a { min-height: 42px; text-decoration: none; gap: .46em; }
 nav svg { width: 1.24em; }
 nav .external { width: .8em; }
-nav a, nav button { min-height: 42px; }
-nav button:hover, nav a:hover { text-decoration: underline; text-underline-offset: .33em; }
+nav a:hover { text-decoration: underline; text-underline-offset: .33em; }
 
 main {
   display: grid;
@@ -70,9 +69,17 @@ main {
   align-items: center;
   justify-content: space-between;
   flex: 1;
-  padding: 1.8svh 0 6svh;
+  padding: 1.8svh 0 max(12px, 6svh - 36px);
 }
-.intro { padding-bottom: 2.7em; }
+footer {
+  text-align: right;
+  padding-bottom: 12px;
+  font-size: 12px;
+  line-height: 24px;
+  color: var(--muted);
+}
+footer a { text-decoration: none; }
+footer a:hover { color: var(--white); text-decoration: underline; }
 .dial {
   display: block;
   width: min(60%, 36svh, 300px);
@@ -107,8 +114,9 @@ h1.ink {
   margin: clamp(22px, 3.3svh, 35px) 0 clamp(28px, 4.3svh, 42px);
   text-wrap: balance;
 }
-.actions { gap: 1.35em; }
-.download, .try {
+.download {
+  display: inline-flex;
+  align-items: center;
   background: var(--white);
   color: #0a0a0a;
   text-decoration: none;
@@ -121,9 +129,8 @@ h1.ink {
   transition: transform .18s ease, box-shadow .18s ease;
 }
 .download svg { width: 1.18em; margin-top: -.14em; }
-.download:hover, .try:hover { transform: translateY(-3px); box-shadow: 0 4px 0 #888; }
-.download:active, .try:active { transform: translateY(0); box-shadow: none; }
-#requirements { line-height: 1.45; font-size: 14px; color: var(--muted); }
+.download:hover { transform: translateY(-3px); box-shadow: 0 4px 0 #888; }
+.download:active { transform: translateY(0); box-shadow: none; }
 
 dialog {
   margin: auto;
@@ -148,30 +155,17 @@ dialog form button {
 }
 dialog form button:hover { background: #333; }
 h2.ink { font-size: clamp(31px, 6.3vw, 42px); margin: .07em 0 .65em; }
-ol { padding-left: 1.16em; }
-li { padding-left: .32em; }
+ol { margin: 0; padding-left: 1.16em; }
+li { padding-left: .32em; color: #ccc; font-weight: 430; }
 li + li { margin-top: 1em; }
 li::marker { font-weight: 800; color: var(--white); }
-li, dialog p { color: #ccc; font-weight: 430; }
-li strong, dialog a { color: var(--white); }
-dialog details { border-top: 1px solid var(--rule); padding: 1em 0; }
-dialog details:last-child { padding-bottom: 0; }
-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 670; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; font-size: 1.3em; line-height: 1; }
-details[open] summary::after { content: "−"; }
-details p { margin-top: .55em; }
-.try { font-size: 16px; margin-top: .6em; }
+li strong { color: var(--white); }
 #install .dial { width: 43%; margin-bottom: 1.5em; }
-#install p { padding-top: 1.3em; margin-top: 1.5em; border-top: 1px solid var(--rule); font-size: 15px; }
-.retry { display: inline-block; margin-top: 1em; font-size: 15px; }
 
 @media (max-width: 1160px) {
   body { width: 90%; }
   main { grid-template-columns: 46% 49%; }
   h1.ink { font-size: 6.9vw; }
-  .actions { gap: .96em; }
-  #requirements { font-size: 13px; }
 }
 @media (min-width: 801px) and (max-width: 960px) {
   body { width: 93%; }
@@ -185,26 +179,26 @@ details p { margin-top: .55em; }
 @media (max-width: 800px) {
   body { width: min(92%, 550px); }
   header { height: 78px; }
-  nav { gap: 1.55em; }
   main { grid-template-columns: 100%; gap: 46px; padding: 4svh 0 28px; }
-  .intro { padding: 0; text-align: center; }
+  .intro { text-align: center; }
   .dial { width: min(60%, 265px); margin: 0 auto 20px; }
   h1.ink { font-size: min(14.8vw, 85px); margin: 0; }
   .intro p { margin: 22px auto 26px; text-wrap: balance; }
-  .actions { justify-content: center; }
-  #requirements { text-align: left; }
 }
 @media (max-width: 520px) {
   header { height: 66px; }
   .wordmark { font-size: clamp(19px, 5.35vw, 25px); }
-  nav { gap: 4vw; font-size: 14px; }
-  nav span, nav .external { display: none; }
-  nav svg { width: 1.42em; }
+  nav { font-size: clamp(12px, 3.6vw, 14px); }
+  nav svg { display: none; }
   .download { font-size: clamp(14px, 4.4vw, 18px); padding-inline: 1.18em; }
   .intro p { font-size: clamp(16px, 4.5vw, 19px); }
-  #requirements { font-size: clamp(11px, 3.15vw, 14px); }
-  .actions { gap: 3.5vw; }
-  main { gap: 38px; }
+  main { gap: 26px; }
+}
+@media (scripting: none) {
+  #demo { display: none; }
+  main { grid-template-columns: 100%; justify-items: center; }
+  .intro { text-align: center; }
+  .dial, .intro p { margin-inline: auto; }
 }
 @media (forced-colors: active) {
   .ink { -webkit-text-fill-color: currentColor; }

@@ -7,12 +7,13 @@
   <meta name="description" content="Group Sonos rooms by dragging them together, adjust each speaker’s volume, and control playback from your Mac’s menu bar. Try the interactive demo or download SonosBar for free.">
   <meta name="theme-color" content="#080808">
   <link rel="canonical" href="https://sonosbar.com/">
+  <link rel="describedby" type="text/plain" href="/llms.txt">
   <link rel="icon" href="assets/sonosbar.png">
   <link rel="apple-touch-icon" href="assets/sonosbar.png">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sonosbar.com/">
   <meta property="og:title" content="SonosBar — Sonos in your menu bar">
-  <meta property="og:description" content="Drag rooms together and control every speaker from your Mac. Free and open source.">
+  <meta property="og:description" content="Drag rooms together and control every speaker from your Mac.">
   <meta property="og:image" content="https://sonosbar.com/assets/preview.png">
   <meta property="og:image:alt" content="A hand turns a volume dial beside SonosBar’s menu of rooms and speaker controls.">
   <meta name="twitter:card" content="summary_large_image">
@@ -27,11 +28,9 @@
   <header>
     <div class="wordmark">SonosBar</div>
     <nav aria-label="Main">
-      <button data-dialog="how">How it works</button>
-      <button data-dialog="faq">FAQ</button>
-      <a href="https://github.com/ddinch/sonosbar" aria-label="SonosBar on GitHub">
+      <a href="https://github.com/ddinch/sonosbar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.3-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.29-.51-1.47.11-3.07 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.8 0c2.21-1.5 3.18-1.19 3.18-1.19.63 1.6.24 2.78.12 3.07.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.17c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
-        <span>GitHub</span>
+        View on GitHub
         <svg class="external" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" stroke-width="2" stroke="currentColor" fill="none"/></svg>
       </a>
     </nav>
@@ -42,15 +41,12 @@
       <img class="dial" src="assets/dial.webp" width="960" height="480" alt="A gloved hand cranks up a hi-fi volume dial.">
       <h1 class="ink">Sonos in your<br>menu bar.</h1>
       <p>Group rooms, adjust the volume, and skip tracks from any app on your Mac.</p>
-      <div class="actions">
-        <a class="download" href="/download" aria-describedby="requirements" download="SonosBar.dmg">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M17.05 12.54c.02-2.02.92-3.57 2.77-4.7a5.97 5.97 0 0 0-4.71-2.55c-2-.16-3.67 1.15-4.54 1.15-.91 0-2.37-1.09-3.97-1.05C4.51 5.42 2.58 6.6 1.51 8.46c-2.18 3.79-.56 9.38 1.54 12.44 1.04 1.49 2.25 3.15 3.85 3.09 1.54-.06 2.13-1 4.01-1s2.42 1 4.04.96c1.68-.02 2.73-1.5 3.73-3a13.48 13.48 0 0 0 1.7-3.5c-.04-.02-3.3-1.27-3.33-4.91ZM14.01 3.32A5.49 5.49 0 0 0 15.32 0c-1.3.05-2.79.86-3.66 1.9-.78.9-1.45 2.23-1.26 3.49 1.38.1 2.74-.72 3.61-2.07Z" transform="translate(1.5 0)"/>
-          </svg>
-          Download for Mac
-        </a>
-        <div id="requirements">Free &amp; open source<br>macOS 15+</div>
-      </div>
+      <a class="download" href="/download" download="SonosBar.dmg">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M17.05 12.54c.02-2.02.92-3.57 2.77-4.7a5.97 5.97 0 0 0-4.71-2.55c-2-.16-3.67 1.15-4.54 1.15-.91 0-2.37-1.09-3.97-1.05C4.51 5.42 2.58 6.6 1.51 8.46c-2.18 3.79-.56 9.38 1.54 12.44 1.04 1.49 2.25 3.15 3.85 3.09 1.54-.06 2.13-1 4.01-1s2.42 1 4.04.96c1.68-.02 2.73-1.5 3.73-3a13.48 13.48 0 0 0 1.7-3.5c-.04-.02-3.3-1.27-3.33-4.91ZM14.01 3.32A5.49 5.49 0 0 0 15.32 0c-1.3.05-2.79.86-3.66 1.9-.78.9-1.45 2.23-1.26 3.49 1.38.1 2.74-.72 3.61-2.07Z" transform="translate(1.5 0)"/>
+        </svg>
+        Download for Mac
+      </a>
     </div>
 
     <section id="demo" aria-label="Interactive SonosBar demo with simulated speakers" data-nosnippet>
@@ -87,44 +83,9 @@
       <p class="sr-only" id="announce" role="status"></p>
     </section>
   </main>
-  <dialog id="how" aria-labelledby="how-title">
-    <form method="dialog"><button aria-label="Close">×</button></form>
-    <h2 id="how-title" class="ink">How it works</h2>
-    <ol>
-      <li><strong>Find your rooms.</strong> Open SonosBar on the same network as your speakers. Allow Local Network access, then click the pair of speakers in your Mac’s menu bar.</li>
-      <li><strong>Bring a room into the mix.</strong> Drag its name onto another room. The speaker joins what’s playing there. To split it off, drag it to the bottom of the menu.</li>
-      <li><strong>Set the levels.</strong> Each room keeps its own volume and mute button. Play, pause, or skip for the whole group.</li>
-    </ol>
-    <button class="try">Try the demo ↓</button>
-  </dialog>
-  <dialog id="faq" aria-labelledby="faq-title">
-    <form method="dialog"><button aria-label="Close">×</button></form>
-    <h2 id="faq-title" class="ink">FAQ</h2>
-    <details>
-      <summary>What do I need?</summary>
-      <p>An Intel or Apple silicon Mac running macOS 15 or later and Sonos speakers on the same local network. Keep the Sonos app for setup and choosing music.</p>
-    </details>
-    <details>
-      <summary>Can I control my speakers from this page?</summary>
-      <p>The demo uses simulated rooms and stays silent. Try dragging a room, or click its name and then a destination. Download the Mac app to control your own speakers.</p>
-    </details>
-    <details>
-      <summary>Can I use it with my TV?</summary>
-      <p>While a compatible home theater speaker plays TV Audio, use Speech to make dialogue clearer or Night to soften loud sounds.</p>
-    </details>
-    <details>
-      <summary>Does SonosBar need an account?</summary>
-      <p>No. SonosBar discovers your speakers and sends controls directly over the local network. It’s <a href="https://github.com/ddinch/sonosbar">free and open source</a>.</p>
-    </details>
-    <details>
-      <summary>Is the download notarized?</summary>
-      <p>Yes. Both the Mac app and the installer are signed with Developer ID and notarized by Apple. You can check the download’s SHA-256 checksum on <a href="https://github.com/ddinch/sonosbar/releases/latest">GitHub</a>.</p>
-    </details>
-    <details>
-      <summary>Is this made by Sonos?</summary>
-      <p>SonosBar is an independent project. It’s not affiliated with or endorsed by Sonos, Inc.</p>
-    </details>
-  </dialog>
+  <footer>
+    <a href="https://x.com/Donnie" rel="me noreferrer">made by Donnie</a>
+  </footer>
   <dialog id="install" aria-labelledby="install-title">
     <form method="dialog"><button aria-label="Close">×</button></form>
     <img class="dial" src="assets/dial.webp" alt="" width="960" height="480">
@@ -132,10 +93,9 @@
     <ol>
       <li>Open <strong>SonosBar.dmg</strong> from Downloads.</li>
       <li>Drag <strong>SonosBar</strong> to <strong>Applications</strong> and open it there.</li>
-      <li>Allow <strong>Local Network</strong> access to find your speakers, then click the speaker icon in the menu bar.</li>
+      <li>Connect your Mac to the same network as your Sonos speakers and allow <strong>Local Network</strong> access.</li>
+      <li>Click the speaker icon in the menu bar and adjust a room’s volume.</li>
     </ol>
-    <p>For Intel and Apple silicon Macs running macOS 15 or later. Signed with Developer ID and notarized by Apple.</p>
-    <a class="retry" href="https://github.com/ddinch/sonosbar/releases/latest">Get the release on GitHub ↗</a>
   </dialog>
 </body>
 </html>

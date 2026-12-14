@@ -45,6 +45,26 @@ test("invalid drops are inert, and every room survives repeated joins and splits
   assert.equal(state.groups.length, rooms.length);
 });
 
+test("the homepage advertises a UTF-8 agent guide even when the asset lacks a charset", async () => {
+  const home = "https://sonosbar.com/";
+  const env = {
+    ASSETS: {
+      fetch(request) {
+        const guide = request.url === home + "llms.txt";
+        return new Response(guide ? "# SonosBar\n\nSpeaker’s volume" : "<main>SonosBar</main>", {
+          headers: { "Content-Type": guide ? "text/plain" : "text/html" }
+        });
+      }
+    }
+  };
+  const page = await worker.fetch(new Request(home), env);
+  assert.equal(page.headers.get("content-type"), "text/html");
+  assert.match(page.headers.get("link"), /<\/llms\.txt>; rel="describedby"/);
+  const guide = await worker.fetch(new Request(home + "llms.txt"), env);
+  assert.equal(guide.headers.get("content-type"), "text/plain; charset=utf-8");
+  assert.equal(await guide.text(), "# SonosBar\n\nSpeaker’s volume");
+});
+
 test("the canonical host keeps the download path and query string", async () => {
   for (const origin of ["https://www.sonosbar.com", "http://sonosbar.com"]) {
     const response = await worker.fetch(new Request(origin + "/download?via=link"));

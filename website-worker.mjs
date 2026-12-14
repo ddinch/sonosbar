@@ -21,6 +21,12 @@ export default {
     }
     const asset = await env.ASSETS.fetch(request);
     const response = new Response(asset.body, asset);
+    if (url.pathname === "/" && asset.ok) {
+      response.headers.append("Link", '</llms.txt>; rel="describedby"; type="text/plain"');
+    }
+    if (url.pathname === "/llms.txt" && asset.ok) {
+      response.headers.set("Content-Type", "text/plain; charset=utf-8");
+    }
     response.headers.set("X-Content-Type-Options", "nosniff");
     response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     response.headers.set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
