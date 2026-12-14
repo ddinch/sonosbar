@@ -1,7 +1,8 @@
 @font-face {
-  font-family: Gimble;
-  src: url(assets/gimble-black.ttf) format("truetype");
-  font-weight: 900;
+  font-family: "GIMBLE Display";
+  src: url(assets/gimble-display.woff2) format("woff2");
+  font-weight: 400 950;
+  font-stretch: 80% 110%;
   font-display: swap;
 }
 @font-face {
@@ -52,10 +53,15 @@ header {
   height: clamp(88px, 12svh, 130px);
   justify-content: space-between;
 }
+.wordmark, .ink {
+  font-family: "GIMBLE Display", Impact, sans-serif;
+  font-weight: 950;
+  font-variation-settings: "wdth" 100, "BASS" 20;
+  font-kerning: normal;
+  letter-spacing: -.011em;
+}
 .wordmark {
-  font-weight: 850;
   font-size: clamp(24px, 2vw, 31px);
-  letter-spacing: -.055em;
 }
 nav { font-size: clamp(15px, 1.15vw, 17px); font-weight: 650; }
 nav a { min-height: 42px; text-decoration: none; gap: .46em; }
@@ -89,9 +95,7 @@ footer a:hover { color: var(--white); text-decoration: underline; }
   filter: contrast(1.1);
 }
 .ink {
-  font: 900 1em/.87 Gimble, Impact, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: -.016em;
+  line-height: .87;
   color: var(--white);
   background: linear-gradient(#f8f8f5c7, #f8f8f5c7),
               var(--white) url(assets/grain.png) 0 0 / 225px;
@@ -101,7 +105,9 @@ footer a:hover { color: var(--white); text-decoration: underline; }
 }
 .ink::selection { -webkit-text-fill-color: #111; }
 h1.ink {
-  font-size: clamp(52px, min(6.56vw, 11.5svh), 94px);
+  font-size: clamp(52px, min(5.95vw, 11.5svh), 85px);
+  line-height: .96;
+  padding-top: .06em;
   margin-left: -.018em;
   white-space: nowrap;
 }
@@ -154,7 +160,7 @@ dialog form button {
   line-height: 1;
 }
 dialog form button:hover { background: #333; }
-h2.ink { font-size: clamp(31px, 6.3vw, 42px); margin: .07em 0 .65em; }
+h2.ink { text-transform: uppercase; font-size: clamp(31px, 6.3vw, 42px); margin: .07em 0 .65em; }
 ol { margin: 0; padding-left: 1.16em; }
 li { padding-left: .32em; color: #ccc; font-weight: 430; }
 li + li { margin-top: 1em; }
@@ -165,7 +171,7 @@ li strong { color: var(--white); }
 @media (max-width: 1160px) {
   body { width: 90%; }
   main { grid-template-columns: 46% 49%; }
-  h1.ink { font-size: 6.9vw; }
+  h1.ink { font-size: 6.22vw; }
 }
 @media (min-width: 801px) and (max-width: 960px) {
   body { width: 93%; }
@@ -182,7 +188,7 @@ li strong { color: var(--white); }
   main { grid-template-columns: 100%; gap: 46px; padding: 4svh 0 28px; }
   .intro { text-align: center; }
   .dial { width: min(60%, 265px); margin: 0 auto 20px; }
-  h1.ink { font-size: min(14.8vw, 85px); margin: 0; }
+  h1.ink { font-size: min(13.8vw, 82px); margin: 0; }
   .intro p { margin: 22px auto 26px; text-wrap: balance; }
 }
 @media (max-width: 520px) {
