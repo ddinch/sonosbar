@@ -24,6 +24,7 @@ The published app and disk image are signed with Developer ID and notarized by A
 - **Drag-and-drop grouping & ungrouping** — Drag any room by its icon or name onto another room/group to join it. Dragging a grouped speaker reveals a **Drop Here to Ungroup** zone at the bottom, or right-click any room for quick `Group With ▸`, `Ungroup`, and `Mute` actions.
 - **Per-speaker volume & mute** — Native macOS sliders with smooth throttled UPnP updates and inline mute toggles.
 - **TV Audio controls (Speech Enhancement & Night Sound)** — Whenever a Sonos home theater speaker is playing TV Audio, **Speech** (Speech Enhancement) and **Night** (Night Sound) toggles appear right on the TV Audio row and in the room's right-click menu.
+- **Built-in self-updater** — Quietly checks GitHub Releases and includes a **Check for Updates…** row in the menu that downloads, SHA-256 verifies, replaces `SonosBar.app`, and relaunches automatically.
 - **Playback controls** — Play/pause, skip tracks, and see what's currently playing (including TV Audio and bonded Sub badges).
 - **Native macOS menu panel** — Native `NSMenu` Liquid Glass surface with smooth top-pinned height transitions when grouping or ungrouping speakers.
 - **Zero dependencies, local-only** — Discovers and controls speakers directly over your LAN via SSDP, Bonjour (`_sonos._tcp`), and Sonos UPnP/SOAP. No cloud accounts, API keys, or helper daemons required.

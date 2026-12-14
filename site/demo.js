@@ -237,7 +237,7 @@ function setOpen(open) {
   status.setAttribute("aria-expanded", open);
   panel.hidden = !open;
   $("#reopen").hidden = open;
-  hint.textContent = open ? instruction : "Click the speakers in the menu bar to reopen.";
+  hint.textContent = open ? instruction : "Click the speaker in the menu bar to reopen.";
 }
 
 function updateClock() {

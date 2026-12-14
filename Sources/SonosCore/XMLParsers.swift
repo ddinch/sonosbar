@@ -18,6 +18,19 @@ public enum SonosXMLParser {
     // MARK: - SOAP Tag Extraction
 
     public static func firstTagValue(named tagName: String, in xml: String) -> String? {
+        // Fast path for flat, unescaped SOAP scalar tags like <CurrentVolume>35</CurrentVolume>
+        // (avoids allocating Data + XMLParser ~20 times per poll). Falls back to XMLParser for
+        // XML entities (&lt;, &amp;), nested elements, attributes, or namespaced tags.
+        let openTag = "<\(tagName)>"
+        let closeTag = "</\(tagName)>"
+        if let start = xml.range(of: openTag),
+           let end = xml.range(of: closeTag, range: start.upperBound..<xml.endIndex) {
+            let slice = xml[start.upperBound..<end.lowerBound]
+            if !slice.contains("&") && !slice.contains("<") {
+                return String(slice)
+            }
+        }
+
         let delegate = SingleTagParserDelegate(targetTag: tagName)
         guard let data = xml.data(using: .utf8) else { return nil }
         let parser = XMLParser(data: data)

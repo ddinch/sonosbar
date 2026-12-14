@@ -9,6 +9,7 @@ import SwiftUI
 final class SonosStore {
     var groups: [SonosGroup] = []
     var isRefreshing = false
+    var isMenuOpen = false
     var lastUpdated: Date?
     var errorMessage: String?
 
@@ -70,13 +71,30 @@ final class SonosStore {
 
     // MARK: - Lifecycle & Polling
 
-    func startPolling() {
+    func setMenuOpen(_ open: Bool) {
+        guard isMenuOpen != open else { return }
+        isMenuOpen = open
+        // Restart poll loop so cadence immediately switches between active (4s) and idle (30s).
+        if pollTask != nil {
+            pollTask?.cancel()
+            pollTask = nil
+            startPolling(initialRefresh: false)
+        }
+        if open {
+            refreshOnPopoverOpen()
+        }
+    }
+
+    func startPolling(initialRefresh: Bool = true) {
         guard pollTask == nil else { return }
         pollTask = Task { [weak self] in
             guard let self else { return }
-            await self.refresh(force: true)
+            if initialRefresh {
+                await self.refresh(force: true)
+            }
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(8))
+                let interval: Duration = self.isMenuOpen ? .seconds(4) : .seconds(30)
+                try? await Task.sleep(for: interval)
                 guard !Task.isCancelled else { break }
                 if !self.isDragging && self.volumeSendTasks.isEmpty {
                     await self.refresh(force: false)
@@ -122,9 +140,20 @@ final class SonosStore {
                 }
                 return mutableGroup
             }
-            withAnimation(SonosMotion.settle) {
-                self.groups = merged
-                self.errorMessage = nil
+            let changed = self.groups != merged || self.errorMessage != nil
+            if changed {
+                if self.isMenuOpen {
+                    withAnimation(SonosMotion.settle) {
+                        self.groups = merged
+                        self.errorMessage = nil
+                        self.lastUpdated = now
+                    }
+                } else {
+                    self.groups = merged
+                    self.errorMessage = nil
+                    self.lastUpdated = now
+                }
+            } else {
                 self.lastUpdated = now
             }
         } catch {

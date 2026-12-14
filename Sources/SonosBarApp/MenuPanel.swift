@@ -11,19 +11,34 @@ import SwiftUI
 @MainActor
 final class MenuBarController: NSObject, NSMenuDelegate {
     private let store: SonosStore
+    private let updater: AppUpdater
     private let statusItem: NSStatusItem
     private let menu: NSMenu
     private let contentItem: NSMenuItem
     private let hostingView: NSHostingView<PopoverView>
+    private let activeIcon: NSImage?
+    private let idleIcon: NSImage?
+    private var lastAnyPlaying: Bool?
+    private var lastMaxListHeight: CGFloat = 0
     private var contentHeight: CGFloat = 0
     private var keyMonitor: Any?
 
-    init(store: SonosStore) {
+    init(store: SonosStore, updater: AppUpdater) {
         self.store = store
+        self.updater = updater
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         menu = NSMenu()
         contentItem = NSMenuItem()
-        hostingView = NSHostingView(rootView: PopoverView(store: store))
+        hostingView = NSHostingView(rootView: PopoverView(store: store, updater: updater))
+
+        let active = NSImage(systemSymbolName: "hifispeaker.fill", accessibilityDescription: "Sonos")
+        active?.isTemplate = true
+        self.activeIcon = active
+
+        let idle = NSImage(systemSymbolName: "hifispeaker", accessibilityDescription: "Sonos")
+        idle?.isTemplate = true
+        self.idleIcon = idle
+
         super.init()
 
         contentItem.view = hostingView
@@ -42,7 +57,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     }
 
     private func installRootView(maxListHeight: CGFloat) {
-        hostingView.rootView = PopoverView(store: store, maxListHeight: maxListHeight) { [weak self] height in
+        lastMaxListHeight = maxListHeight
+        hostingView.rootView = PopoverView(store: store, updater: updater, maxListHeight: maxListHeight) { [weak self] height in
             self?.contentHeightDidChange(height)
         }
     }
@@ -60,10 +76,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     // MARK: Status icon
 
     private func updateStatusIcon() {
-        let name = store.anyPlaying ? "hifispeaker.2.fill" : "hifispeaker.2"
-        let image = NSImage(systemSymbolName: name, accessibilityDescription: "Sonos")
-        image?.isTemplate = true
-        statusItem.button?.image = image
+        let playing = store.anyPlaying
+        guard lastAnyPlaying != playing else { return }
+        lastAnyPlaying = playing
+        statusItem.button?.image = playing ? activeIcon : idleIcon
     }
 
     private func observeStatusIcon() {
@@ -83,16 +99,21 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         let screen = statusItem.button?.window?.screen ?? NSScreen.main ?? NSScreen.screens[0]
         let available = screen.visibleFrame.height - 24
         let maxListHeight = max(160, min(520, available - NativeMenuMetrics.chromeHeightEstimate))
-        installRootView(maxListHeight: maxListHeight)
-        sizeHostingViewToFit()
+        if abs(maxListHeight - lastMaxListHeight) > 0.5 {
+            installRootView(maxListHeight: maxListHeight)
+            sizeHostingViewToFit()
+        } else if contentHeight <= 1 {
+            sizeHostingViewToFit()
+        }
 
         store.startPolling()
-        store.refreshOnPopoverOpen()
+        store.setMenuOpen(true)
         installKeyMonitor()
     }
 
     func menuDidClose(_ menu: NSMenu) {
         removeKeyMonitor()
+        store.setMenuOpen(false)
         store.cancelDrag()
     }
 

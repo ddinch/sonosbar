@@ -24,7 +24,7 @@ enum NativeMenuMetrics {
     static let badgeTextGap: CGFloat = 9
     static let sliderWidth: CGFloat = 116
     /// Header, separators and footer: everything that is not the speaker list.
-    static let chromeHeightEstimate: CGFloat = 120
+    static let chromeHeightEstimate: CGFloat = 144
 
     static var rowTextInset: CGFloat { contentInset - plateInset }
 }

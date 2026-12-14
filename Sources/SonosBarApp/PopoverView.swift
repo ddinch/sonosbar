@@ -21,6 +21,7 @@ private struct UngroupFramePreferenceKey: PreferenceKey {
 /// menu rows at the bottom. It draws no surface of its own; the panel's glass is the surface.
 struct PopoverView: View {
     @Bindable var store: SonosStore
+    var updater: AppUpdater = AppUpdater(disabled: true)
     var maxListHeight: CGFloat = 520
     var onHeightChange: ((CGFloat) -> Void)?
 
@@ -31,17 +32,15 @@ struct PopoverView: View {
     static let dragSpaceName = "sonos-menu-space"
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 15)) { context in
-            content(now: context.date)
-        }
-        .frame(width: NativeMenuMetrics.shellWidth)
-        .fixedSize(horizontal: false, vertical: true)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-            onHeightChange?(height)
-        }
+        content
+            .frame(width: NativeMenuMetrics.shellWidth)
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                onHeightChange?(height)
+            }
     }
 
-    private func content(now: Date) -> some View {
+    private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
                 .padding(.horizontal, NativeMenuMetrics.contentInset)
@@ -54,7 +53,7 @@ struct PopoverView: View {
 
             separator
 
-            footer(now: now)
+            footer
                 .padding(.horizontal, NativeMenuMetrics.plateInset)
                 .padding(.top, NativeMenuMetrics.separatorPadding)
                 .padding(.bottom, 1)
@@ -68,8 +67,12 @@ struct PopoverView: View {
             }
         }
         .coordinateSpace(name: Self.dragSpaceName)
-        .onPreferenceChange(GroupFramePreferenceKey.self) { groupFrames = $0 }
-        .onPreferenceChange(UngroupFramePreferenceKey.self) { ungroupFrame = $0 }
+        .onPreferenceChange(GroupFramePreferenceKey.self) { next in
+            if groupFrames != next { groupFrames = next }
+        }
+        .onPreferenceChange(UngroupFramePreferenceKey.self) { next in
+            if ungroupFrame != next { ungroupFrame = next }
+        }
     }
 
     private var separator: some View {
@@ -179,18 +182,26 @@ struct PopoverView: View {
 
     // MARK: Footer
 
-    private func footer(now: Date) -> some View {
+    private var footer: some View {
         let showUngroupZone = store.draggedSpeakerIsInMultiGroup
         return ZStack {
             VStack(spacing: 0) {
                 Button {
                     Task { await store.refresh(force: true) }
                 } label: {
-                    NativeMenuRowLabel(title: "Refresh", trailing: store.freshnessText(now: now))
+                    if store.isMenuOpen {
+                        TimelineView(.periodic(from: .now, by: 15)) { context in
+                            NativeMenuRowLabel(title: "Refresh", trailing: store.freshnessText(now: context.date))
+                        }
+                    } else {
+                        NativeMenuRowLabel(title: "Refresh", trailing: store.freshnessText(now: Date()))
+                    }
                 }
                 .buttonStyle(NativeMenuRowButtonStyle())
                 .disabled(store.isRefreshing)
                 .keyboardShortcut("r", modifiers: .command)
+
+                updateRow
 
                 NativeMenuSeparator()
                     .padding(.horizontal, NativeMenuMetrics.rowTextInset)
@@ -221,6 +232,64 @@ struct PopoverView: View {
             }
         }
         .animation(SonosMotion.quickSettle, value: showUngroupZone)
+    }
+
+    @ViewBuilder
+    private var updateRow: some View {
+        Button {
+            updater.handlePrimaryAction()
+        } label: {
+            switch updater.state {
+            case .idle:
+                NativeMenuRowLabel(title: "Check for Updates…", trailing: "v\(updater.currentVersionString)")
+            case .checking:
+                NativeMenuRowLabel(title: "Checking for Updates…", trailing: nil)
+            case .upToDate:
+                NativeMenuRowLabel(title: "Up to Date", trailing: "v\(updater.currentVersionString)")
+            case .available(let release):
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(Color.accentColor)
+                        .frame(width: 6, height: 6)
+                    Text("Update to v\(release.version.description)")
+                    Spacer(minLength: 8)
+                    Text("Install")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Color.accentColor)
+                }
+            case .downloading(let release):
+                NativeMenuRowLabel(title: "Downloading v\(release.version.description)…", trailing: nil)
+            case .installing:
+                NativeMenuRowLabel(title: "Installing Update…", trailing: nil)
+            case .error(_, let releaseURL):
+                NativeMenuRowLabel(
+                    title: "Update Check Failed",
+                    trailing: releaseURL != nil ? "Download" : "Retry"
+                )
+            }
+        }
+        .buttonStyle(NativeMenuRowButtonStyle())
+        .disabled(updater.isBusy)
+        .help(updateHelpText)
+    }
+
+    private var updateHelpText: String {
+        switch updater.state {
+        case .idle:
+            return "Check GitHub Releases for a newer version of SonosBar"
+        case .checking:
+            return "Checking GitHub Releases…"
+        case .upToDate:
+            return "SonosBar v\(updater.currentVersionString) is the latest version"
+        case .available(let release):
+            return "Download, verify, and install SonosBar v\(release.version.description)"
+        case .downloading(let release):
+            return "Downloading SonosBar v\(release.version.description)…"
+        case .installing:
+            return "Installing update and relaunching SonosBar…"
+        case .error(let message, _):
+            return message
+        }
     }
 
     private func clampedDragX(_ x: CGFloat) -> CGFloat {

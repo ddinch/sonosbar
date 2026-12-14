@@ -37,9 +37,9 @@
 }
 .menu-bar .battery { width: 1.66em; }
 .menu-bar #clock { font-size: .94em; }
-#status { width: 2.9em; height: calc(100% - 6px); border-radius: .5em; justify-content: center; }
+#status { width: 2.35em; height: calc(100% - 6px); border-radius: .5em; justify-content: center; }
 #status[aria-expanded="true"], #status:hover { background: #ffffff47; }
-#status svg { width: 1.48em; }
+#status svg { width: .86em; }
 
 #panel {
   --inset: 1.05em;

@@ -45,9 +45,15 @@ public actor SonosUPnPClient: SonosTransport {
         config.timeoutIntervalForRequest = 4
         config.timeoutIntervalForResource = 6
         config.waitsForConnectivity = false
+        config.httpMaximumConnectionsPerHost = 6
         self.session = URLSession(configuration: config)
         let saved = UserDefaults.standard.stringArray(forKey: Self.defaultsKey) ?? []
-        self.cachedSeedIPs = Array(NSOrderedSet(array: seedIPs + saved).compactMap { $0 as? String })
+        self.cachedSeedIPs = Self.deduplicated(seedIPs + saved)
+    }
+
+    private static func deduplicated(_ ips: [String]) -> [String] {
+        var seen = Set<String>()
+        return ips.filter { seen.insert($0).inserted }
     }
 
     // MARK: - High-Level Operations
@@ -55,10 +61,10 @@ public actor SonosUPnPClient: SonosTransport {
     public func fetchGroups() async throws -> [SonosGroup] {
         let topology = try await fetchTopologyWithDiscovery()
 
-        // Cache known speaker IPs for instant future refreshes
-        let freshIPs = topology.flatMap { $0.members.map(\.ip) }
-        if !freshIPs.isEmpty {
-            cachedSeedIPs = Array(NSOrderedSet(array: freshIPs).compactMap { $0 as? String })
+        // Only persist known speaker IPs when the set actually changes (avoids disk writes on every poll).
+        let freshIPs = Self.deduplicated(topology.flatMap { $0.members.map(\.ip) })
+        if !freshIPs.isEmpty && freshIPs != cachedSeedIPs {
+            cachedSeedIPs = freshIPs
             UserDefaults.standard.set(cachedSeedIPs, forKey: Self.defaultsKey)
         }
 
@@ -194,30 +200,53 @@ public actor SonosUPnPClient: SonosTransport {
     // MARK: - Topology + Discovery
 
     private func fetchTopologyWithDiscovery() async throws -> [TopologyGroup] {
-        // 1. Fast path: try cached speaker IPs first (~25ms).
-        for ip in cachedSeedIPs {
-            if let groups = try? await queryTopology(fromIP: ip), !groups.isEmpty {
+        // 1. Fast path: race up to 3 cached speaker IPs concurrently (~15ms even if one speaker is offline).
+        if !cachedSeedIPs.isEmpty {
+            let fastBatch = Array(cachedSeedIPs.prefix(3))
+            if let groups = await firstValidTopology(fromIPs: fastBatch) {
                 return groups
+            }
+            for ip in cachedSeedIPs.dropFirst(3) {
+                if let groups = try? await queryTopology(fromIP: ip), !groups.isEmpty {
+                    return groups
+                }
             }
         }
 
         // 2. UDP SSDP multicast discovery.
         let ssdpIPs = await discoverViaSSDP(timeoutSeconds: 1.5)
-        for ip in ssdpIPs {
-            if let groups = try? await queryTopology(fromIP: ip), !groups.isEmpty {
-                return groups
-            }
+        if let groups = await firstValidTopology(fromIPs: ssdpIPs) {
+            return groups
         }
 
         // 3. Bonjour (_sonos._tcp) fallback.
         let bonjourIPs = await discoverViaBonjour(timeoutSeconds: 2.0)
-        for ip in bonjourIPs {
-            if let groups = try? await queryTopology(fromIP: ip), !groups.isEmpty {
-                return groups
-            }
+        if let groups = await firstValidTopology(fromIPs: bonjourIPs) {
+            return groups
         }
 
         throw SonosClientError.noSpeakersFound
+    }
+
+    private func firstValidTopology(fromIPs ips: [String]) async -> [TopologyGroup]? {
+        guard !ips.isEmpty else { return nil }
+        return await withTaskGroup(of: [TopologyGroup]?.self) { group in
+            for ip in ips {
+                group.addTask {
+                    guard let result = try? await self.queryTopology(fromIP: ip), !result.isEmpty else {
+                        return nil
+                    }
+                    return result
+                }
+            }
+            for await result in group {
+                if let groups = result {
+                    group.cancelAll()
+                    return groups
+                }
+            }
+            return nil
+        }
     }
 
     private func queryTopology(fromIP ip: String) async throws -> [TopologyGroup] {

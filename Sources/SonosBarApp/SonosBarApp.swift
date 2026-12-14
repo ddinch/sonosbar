@@ -60,15 +60,20 @@ enum SonosBarEntry {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var controller: MenuBarController?
     private var store: SonosStore?
+    private var updater: AppUpdater?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let store = CommandLine.arguments.contains("--demo")
+        let isDemo = CommandLine.arguments.contains("--demo")
+        let store = isDemo
             ? SonosStore(client: DemoTransport())
             : SonosStore()
+        let updater = AppUpdater(disabled: isDemo)
         self.store = store
-        let controller = MenuBarController(store: store)
+        self.updater = updater
+        let controller = MenuBarController(store: store, updater: updater)
         self.controller = controller
         store.startPolling()
+        updater.startAutomaticChecks()
         PopoverInspector.runIfRequested(store: store, controller: controller)
     }
 }
@@ -123,7 +128,7 @@ private enum PreviewRenderer {
         NSApp.appearance = NSAppearance(named: appearance)
         defer { NSApp.appearance = prevAppearance }
 
-        let host = NSHostingView(rootView: PopoverView(store: store))
+        let host = NSHostingView(rootView: PopoverView(store: store, updater: AppUpdater(currentVersionString: "1.2.0", disabled: true)))
         host.appearance = NSAppearance(named: appearance)
         let contentSize = host.fittingSize
         host.sizingOptions = []

@@ -187,4 +187,38 @@ struct SonosCoreTests {
         #expect(grown?.height == 700)
         #expect(MenuPanelGeometry.resized(current: current, toHeight: 500.2, visibleFrame: visible) == nil)
     }
+
+    // MARK: - Updater version & release parsing
+
+    @Test func parsesAndComparesSemanticVersions() {
+        #expect(SemanticVersion("v1.2.0") == SemanticVersion(major: 1, minor: 2, patch: 0))
+        #expect(SemanticVersion("1.10.0")! > SemanticVersion("1.2.0")!)
+        #expect(SemanticVersion("v1.2.1")! > SemanticVersion("v1.2.0")!)
+        #expect(SemanticVersion("2.0") == SemanticVersion(major: 2, minor: 0, patch: 0))
+        #expect(SemanticVersion("1.2.0-beta.1") == SemanticVersion(major: 1, minor: 2, patch: 0))
+        #expect(SemanticVersion("not-a-version") == nil)
+    }
+
+    @Test func parsesGitHubReleaseJSONWithDMGAndSHA256() throws {
+        let json = """
+        {
+          "tag_name": "v1.2.0",
+          "html_url": "https://github.com/ddinch/sonosbar/releases/tag/v1.2.0",
+          "body": "Adds built-in updates.",
+          "draft": false,
+          "prerelease": false,
+          "assets": [
+            {
+              "name": "SonosBar.dmg",
+              "browser_download_url": "https://github.com/ddinch/sonosbar/releases/download/v1.2.0/SonosBar.dmg",
+              "digest": "sha256:c465ea4bdfc783987bb68bdf038f568f4cf7135c24850e5d746ae6128c2e92f3"
+            }
+          ]
+        }
+        """
+        let release = try GitHubReleaseParser.parse(data: Data(json.utf8))
+        #expect(release?.version == SemanticVersion(major: 1, minor: 2, patch: 0))
+        #expect(release?.dmgURL?.lastPathComponent == "SonosBar.dmg")
+        #expect(release?.dmgSHA256 == "c465ea4bdfc783987bb68bdf038f568f4cf7135c24850e5d746ae6128c2e92f3")
+    }
 }
