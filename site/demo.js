@@ -9,6 +9,7 @@ const chip = $("#chip");
 const hint = $("#hint");
 const ungroup = $("#ungroup");
 const defaultHint = hint.textContent;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const tracks = [
   ["So What", "Miles Davis"],
   ["Blue in Green", "Miles Davis"],
@@ -129,7 +130,7 @@ function move(target) {
   const name = state.rooms[room].name;
   instruction = target === "ungroup" ? name + " ungrouped. Drag to regroup." : "Grouped! Drag " + name + " down to ungroup.";
   render();
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!reducedMotion.matches) {
     for (const el of groups.querySelectorAll(".room")) {
       const dy = positions.get(el.dataset.room) - el.getBoundingClientRect().top;
       if (dy) el.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
@@ -137,6 +138,72 @@ function move(target) {
   }
   announce(target === "ungroup" ? name + " ungrouped" : name + " joined " + state.rooms[target].name);
   groups.querySelector(`[data-room="${room}"] .handle`).focus({ preventScroll: true });
+}
+
+// Start with Dining Room on TV audio. The opening drag brings it into the
+// music group, leaving exactly the same rooms as Reset and reduced motion.
+function startDemo() {
+  if (reducedMotion.matches || !window.IntersectionObserver) return render();
+  moveRoom(state, "dining", "bedroom");
+  render();
+
+  const source = $('[data-room="dining"]');
+  const destination = $('[data-group="living"]');
+  const controller = new AbortController();
+  const options = { capture: true, signal: controller.signal };
+
+  function positionChip() {
+    const bounds = $(".desktop").getBoundingClientRect();
+    const handle = source.querySelector(".handle").getBoundingClientRect();
+    const landing = destination.lastElementChild.getBoundingClientRect();
+    chip.style.left = handle.left + handle.width / 2 - bounds.left + "px";
+    chip.style.top = handle.top + handle.height / 2 - bounds.top + "px";
+    chip.style.setProperty("--travel", landing.top - handle.top + "px");
+  }
+
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < .7 || controller.signal.aborted) return;
+    observer.disconnect();
+    positionChip();
+    window.addEventListener("resize", positionChip, options);
+    window.addEventListener("blur", stop, options);
+    chip.innerHTML = state.rooms.dining.name + `<svg viewBox="0 0 22 26" aria-hidden="true">
+      <path d="M2 2v20l5.5-5 4 8 4-2-4-8H19Z" fill="#111" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>`;
+    source.classList.add("lifting");
+    destination.classList.add("receiving");
+    chip.hidden = false;
+    chip.classList.add("opening-drag");
+  }, { threshold: .7 });
+
+  // Never replace a control under the visitor's pointer or take focus.
+  function stop() {
+    controller.abort();
+    observer.disconnect();
+    source.classList.remove("lifting");
+    destination.classList.remove("receiving");
+    chip.hidden = true;
+    chip.classList.remove("opening-drag");
+    chip.removeAttribute("style");
+  }
+  for (const event of ["pointerdown", "pointermove", "focusin", "click", "input"]) {
+    demo.addEventListener(event, stop, options);
+  }
+  document.addEventListener("keydown", event => { if (event.key === "Escape") stop(); }, options);
+  reducedMotion.addEventListener("change", stop, options);
+  chip.addEventListener("animationend", () => {
+    stop();
+    moveRoom(state, "dining", "living");
+    render();
+    const joined = $('[data-room="dining"]');
+    const settle = { duration: 220, easing: "ease-out" };
+    // Open a slot for the incoming row while closing the old one in sync.
+    const height = joined.offsetHeight + "px";
+    joined.animate([{ marginBottom: "-" + height }, { marginBottom: "0px" }], settle);
+    $('[data-room="bedroom"]').animate([{ marginBottom: height }, { marginBottom: "0px" }], settle);
+    joined.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 90, duration: 150, fill: "backwards" });
+  }, options);
+  observer.observe(groups);
 }
 
 // Use the pointer position for hit testing even while the handle owns capture.
@@ -265,6 +332,6 @@ $("#reset").onclick = () => {
   updateClock();
   announce("Demo reset");
 };
-render();
+startDemo();
 updateClock();
 setInterval(updateClock, 10000);

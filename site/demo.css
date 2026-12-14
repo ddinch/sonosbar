@@ -1,5 +1,6 @@
 #demo {
   --unit: clamp(12.5px, min(1.16vw, 1.83svh), 17px);
+  --drag-duration: 1.2s;
   min-width: 0;
 }
 .desktop {
@@ -66,7 +67,7 @@
 .group:has(~ .others), .others { padding-block: .44em; }
 .group:has(> .idle) { padding-block: .42em; }
 .others .group { border: 0; padding: 0; }
-.group.target::before {
+.group.target::before, .group.receiving::before {
   content: "";
   position: absolute;
   inset: .12em -.7em;
@@ -191,6 +192,27 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 99px;
 }
 #chip { pointer-events: none; }
+.room.lifting { opacity: .32; }
+.group.receiving::before { animation: receive-room var(--drag-duration) both; }
+#chip.opening-drag { animation: drag-room var(--drag-duration) cubic-bezier(.33, 0, .23, 1) both; }
+#chip svg {
+  position: absolute;
+  top: 78%;
+  left: 68%;
+  width: 1.4em;
+  filter: drop-shadow(0 2px 2px #0009);
+}
+@keyframes drag-room {
+  from { transform: translate(-50%, -50%) scale(.88); animation-timing-function: ease-out; }
+  18% { transform: translate(-25%, -96%) rotate(-4deg); animation-timing-function: cubic-bezier(.35, .35, .3, 1); }
+  83% { transform: translate(11%, calc(var(--travel) - 91%)) rotate(1deg); }
+  to { transform: translate(8%, calc(var(--travel) - 72%)) scale(.93); }
+}
+@keyframes receive-room {
+  0%, 50% { opacity: 0; }
+  66%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
 #reopen { inset: 0; width: max-content; height: max-content; margin: auto; gap: .55em; padding: .34em 1.4em .34em .5em; }
 .caption {
   justify-content: center;

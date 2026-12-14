@@ -3,6 +3,14 @@ import assert from "node:assert/strict";
 import { makeDemo, groupOf, moveRoom } from "../../site/rooms.js";
 import worker from "../../website-worker.mjs";
 
+test("the opening drag restores the same playable groups as Reset", () => {
+  const state = makeDemo();
+  moveRoom(state, "dining", "bedroom");
+  assert.deepEqual(groupOf(state, "bedroom").members, ["bedroom", "dining"]);
+  assert.ok(moveRoom(state, "dining", "living"));
+  assert.deepEqual(state, makeDemo());
+});
+
 test("a room takes on its new group's source but keeps its own volume", () => {
   const state = makeDemo();
   state.rooms.kitchen.volume = 73;
