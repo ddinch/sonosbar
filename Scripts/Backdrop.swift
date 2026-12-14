@@ -39,6 +39,14 @@ for scale in 1...2 {
     ctx.interpolationQuality = .high
     dial.draw(in: CGRect(x: 242, y: 19, width: 236, height: 118))
 
+    // Finder uses dark filenames even on a black image. Give the real labels
+    // room for the .app extension and localized Applications folder names.
+    ink.setFill()
+    for x in [180, 540] {
+        let strip = CGRect(x: x - 72, y: 155, width: 144, height: 30)
+        NSBezierPath(roundedRect: strip, xRadius: 15, yRadius: 15).fill()
+    }
+
     ctx.setStrokeColor(ink.cgColor)
     ctx.setLineWidth(4)
     ctx.setLineCap(.round)
